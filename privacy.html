@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy and Forge data handling details for Automation Utility Pack.">
+  <title>Privacy Policy | Automation Utility Pack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">AU</span>
+        <span>Automation Utility Pack</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="actions.html">Action Reference</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html" class="active" aria-current="page">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <h1>Privacy Policy</h1>
+<p class="small-note">Effective date: 2026-12-28 &middot; Operator: Gerald Michl</p>
+<p class="callout callout-warn">
+  <strong>Template notice:</strong> Replace vendor placeholders and review with counsel as appropriate for your jurisdiction (including GDPR/DPA disclosures if operating in or serving the EEA/UK) before submitting to the Atlassian Marketplace.
+</p>
+
+<section class="doc-section">
+  <h2>1. Who We Are</h2>
+  <p>
+    Automation Utility Pack is published by <strong>Gerald Michl</strong> (Mautgasse 9, 8045 Graz, Austria). For privacy questions or data-subject inquiries, contact <a href="mailto:automationutilitypack@gmail.com">automationutilitypack@gmail.com</a>.
+  </p>
+</section>
+
+<section class="doc-section">
+  <h2>2. Data Processed Inside Atlassian Forge</h2>
+  <p>Automation Utility Pack does not operate external servers, analytics trackers, advertising scripts, or third-party data processors outside Atlassian. Depending on the actions an administrator configures, the app processes:</p>
+  <ul>
+    <li><strong>Transient rule execution data (not persisted by the app):</strong> Issue keys, dates, JQL results, numeric/group fields, descriptions/email text passed into Action #2, and JSON field patches passed into Action #5. These values are processed in memory during rule execution and returned to Jira Automation.</li>
+    <li><strong>Stored configuration data (persisted in tenant-isolated Forge storage):</strong>
+      <ul>
+        <li>Custom holiday calendar keys, display names, base presets, and blackout dates (<code>cfg:calendars</code>).</li>
+        <li>Out-of-Office schedule entries containing Jira <code>accountId</code>, display name, start/end dates, and optional note (<code>cfg:ooo</code>).</li>
+        <li>Round-robin pool pointers mapping each rule's <code>poolKey</code> to the last assigned Jira <code>accountId</code> and timestamp (<code>rr:ptr:*</code>).</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2>3. Data Transfers &amp; Sub-processors</h2>
+  <p>
+    Because <code>manifest.yml</code> declares no external network permissions, Automation Utility Pack transmits no customer data to Gerald Michl or any external third party. All runtime execution and storage occur on Atlassian's Forge platform governed by Atlassian's Cloud Terms and Data Processing Addendum.
+  </p>
+  <p>
+    Support requests you voluntarily email to <a href="mailto:automationutilitypack@gmail.com">automationutilitypack@gmail.com</a> (or post in a public issue tracker) are processed solely to diagnose and resolve your request. Please redact sensitive issue content before sending logs or screenshots.
+  </p>
+</section>
+
+<section class="doc-section">
+  <h2>4. Retention &amp; Deletion</h2>
+  <ul>
+    <li>Administrators can delete saved holiday calendars, remove Out-of-Office entries, or reset round-robin pool pointers at any time inside <em>Settings &rarr; Apps &rarr; Automation Utility Pack</em>.</li>
+    <li>Uninstalling the app from a Jira Cloud site removes access to its tenant Forge storage according to Atlassian Forge platform retention policies.</li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2>5. Your Rights &amp; Policy Updates</h2>
+  <p>
+    Because Gerald Michl does not receive or store your Jira tenant's personal data externally, requests to access, rectify, or delete personal data inside Jira (such as Out-of-Office entries) should be handled directly by your Jira site administrator via the Admin Settings page. For any privacy inquiry directed to us, contact <a href="mailto:automationutilitypack@gmail.com">automationutilitypack@gmail.com</a>.
+  </p>
+  <p>
+    Material changes to this policy will be reflected on this page with an updated effective date.
+  </p>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Automation Utility Pack</strong> &middot; Built for Jira Cloud on Atlassian Forge (zero external egress declared).
+      </div>
+      <div class="footer-links">
+        <a href="actions.html">Docs</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <div class="footer-meta">
+        &copy; Gerald Michl &middot; Last updated 2026-12-28
+      </div>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Deterministic, zero-egress Jira Cloud Automation utility actions built on Atlassian Forge.">
+  <title>Overview | Automation Utility Pack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">AU</span>
+        <span>Automation Utility Pack</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html" class="active" aria-current="page">Overview</a>
+        <a href="actions.html">Action Reference</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <section class="hero">
+  <div class="badge-row">
+    <span class="badge badge-green">Built for Runs on Atlassian</span>
+    <span class="badge">Jira Cloud Automation</span>
+    <span class="badge">5 Native Actions + Admin Page</span>
+  </div>
+  <h1>Deterministic Utility Actions for Jira Automation</h1>
+  <p class="lead">
+    Automation Utility Pack replaces fragile multi-step branching rules, manual regex variable chains, and repetitive webhook workarounds with 5 native, server-side Forge actions inside Jira Automationâ€”running inside Atlassian's cloud infrastructure with no external API egress declared.
+  </p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="actions.html">Read Action Reference</a>
+    <a class="btn" href="https://marketplace.atlassian.com/">Atlassian Marketplace Listing</a>
+    <a class="btn" href="security.html">Security &amp; Zero-Egress</a>
+  </div>
+</section>
+
+<h2>5 Actions Included</h2>
+<div class="card-grid">
+  <article class="card">
+    <h3>1. Calculate Business Date</h3>
+    <p>Add or subtract working days excluding weekends, built-in public holiday presets (AT, DE, DE-BY, CH, US-FED, UK-EW), shared Admin calendars, and rule-level blackout dates.</p>
+    <p><a href="actions.html#business-date">View inputs &amp; examples &rarr;</a></p>
+  </article>
+  <article class="card">
+    <h3>2. Extract Structured Fields</h3>
+    <p>Parse up to 5 fields deterministically from descriptions, inbound emails, or JSON payloads using <code>kv</code>, <code>regex</code>, or <code>jsonpath</code> modesâ€”no AI credit usage.</p>
+    <p><a href="actions.html#extract-fields">View inputs &amp; examples &rarr;</a></p>
+  </article>
+  <article class="card">
+    <h3>3. JQL Multi-Metric Rollup</h3>
+    <p>Run bounded JQL queries (up to 2,000 issues) to compute count, sum, avg, min, max, group-by summaries, and threshold flags in one step.</p>
+    <p><a href="actions.html#jql-rollup">View inputs &amp; examples &rarr;</a></p>
+  </article>
+  <article class="card">
+    <h3>4. Capacity-Aware Round-Robin</h3>
+    <p>Pick and optionally assign the next eligible owner from a Jira group or account ID list with central OOO schedules, open-ticket caps, and least-loaded tie-breaking.</p>
+    <p><a href="actions.html#round-robin">View inputs &amp; examples &rarr;</a></p>
+  </article>
+  <article class="card">
+    <h3>5. Bulk Hierarchy Field Sync</h3>
+    <p>Propagate JSON field updates across direct children or 2-level trees (children + grandchildren) in a single rule step with idempotent skip logic.</p>
+    <p><a href="actions.html#hierarchy-sync">View inputs &amp; examples &rarr;</a></p>
+  </article>
+  <article class="card">
+    <h3>Jira Admin Settings Page</h3>
+    <p>Manage shared company holiday calendars, central Out-of-Office windows (UTC), and active round-robin pool pointers from one place.</p>
+    <p><a href="actions.html#admin-page">View admin guide &rarr;</a></p>
+  </article>
+</div>
+
+<section class="doc-section">
+  <h2>Quick Start</h2>
+  <ol>
+    <li><strong>Install:</strong> Add Automation Utility Pack to your Jira Cloud site from the Atlassian Marketplace.</li>
+    <li><strong>Open Automation:</strong> Navigate to <em>Project Settings &rarr; Automation</em> (or Global Automation) and click <em>Create rule</em>.</li>
+    <li><strong>Add an action:</strong> Under <em>Other apps</em> / Automation Utility Pack, choose any of the 5 actions and click <em>Connect</em> when prompted to authorize your user connection for the Jira site.</li>
+    <li><strong>Use output smart values:</strong> In a subsequent step (such as <em>Edit work item</em> or <em>Log action</em>), open Jira's smart-value picker (<code>{}</code>) and select the typed output fields exposed by the action.</li>
+    <li><strong>Optional shared config:</strong> Open <em>Settings &rarr; Apps &rarr; Automation Utility Pack</em> to save reusable holiday calendars, central Out-of-Office schedules, or reset rotation pool pointers.</li>
+  </ol>
+  <div class="callout">
+    <strong>Why fewer steps matter:</strong> Collapsing multi-step loops, branching lookups, or AI prompts into a single deterministic Forge action keeps rules easier to audit and helps reduce unnecessary Jira Automation step and credit consumption.
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2>Built for Security-Conscious Teams</h2>
+  <ul>
+    <li><strong>Runs on Atlassian architecture:</strong> Hosted on Atlassian Forge (<code>nodejs24.x</code>, <code>arm64</code>) with no external domains or remote servers declared in <code>manifest.yml</code>.</li>
+    <li><strong>User-scoped execution:</strong> Jira API calls execute via <code>api.asUser()</code>, respecting the permissions of the user attached to the Automation rule connection.</li>
+    <li><strong>Actionable Audit Logs:</strong> Validation and API failures return structured error details directly into Jira's Automation Audit Log instead of failing silently.</li>
+  </ul>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Automation Utility Pack</strong> &middot; Built for Jira Cloud on Atlassian Forge (zero external egress declared).
+      </div>
+      <div class="footer-links">
+        <a href="actions.html">Docs</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <div class="footer-meta">
+        &copy; Gerald Michl &middot; Last updated 2026-12-28
+      </div>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

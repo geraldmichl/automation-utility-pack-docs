@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Support channels, async response target, and bug report template for Automation Utility Pack.">
+  <title>Support &amp; SLA | Automation Utility Pack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">AU</span>
+        <span>Automation Utility Pack</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="actions.html">Action Reference</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html" class="active" aria-current="page">Support</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <h1>Support &amp; SLA</h1>
+<p class="lead">
+  Automation Utility Pack uses asynchronous written support so issues are documented clearly and resolved with reproducible test cases.
+</p>
+
+<section class="doc-section">
+  <h2>Support Channels</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Email Support</h3>
+      <p>Best for private questions, screenshots, or security reports.</p>
+      <p><a href="mailto:automationutilitypack@gmail.com">automationutilitypack@gmail.com</a></p>
+    </div>
+    <div class="card">
+      <h3>Public Bug &amp; Feature Tracker</h3>
+      <p>Best for bug reports, edge-case parser samples, or requesting new Automation actions.</p>
+      <p><a href="https://github.com/geraldmichl/automation-utility-pack-docs/issues">Open Issue Tracker &rarr;</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="doc-section">
+  <h2>Response Target &amp; Scope</h2>
+  <ul>
+    <li><strong>Initial response target:</strong> Within <strong>2 business days</strong> (Monday&ndash;Friday, excluding public holidays).</li>
+    <li><strong>Included in support:</strong> Bug fixes, Forge platform compatibility updates, documentation clarifications, and diagnosing reproducible action errors.</li>
+    <li><strong>Outside standard support:</strong> Custom Jira instance administration, writing bespoke JQL/regex business logic for custom workflows, or troubleshooting third-party Marketplace apps.</li>
+    <li><strong>Zero-access policy:</strong> Because the app stores data only inside Atlassian Forge, support never asks for your Jira password or external API tokens.</li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2>Bug Report Template (Copy &amp; Paste)</h2>
+  <p>Including these details typically cuts resolution time down to a single reply:</p>
+  <pre><code>Action name: (e.g., JQL Multi-Metric Rollup)
+App version: (shown in Manage apps)
+Error message from Jira Automation Audit Log:
+Sample input (redact sensitive data):
+Expected output:
+Actual output:
+Standard *.atlassian.net domain? (Yes / No):</code></pre>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Automation Utility Pack</strong> &middot; Built for Jira Cloud on Atlassian Forge (zero external egress declared).
+      </div>
+      <div class="footer-links">
+        <a href="actions.html">Docs</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <div class="footer-meta">
+        &copy; Gerald Michl &middot; Last updated 2026-12-28
+      </div>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

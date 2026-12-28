@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Zero-egress Atlassian Forge architecture, declared scopes, and vulnerability reporting for Automation Utility Pack.">
+  <title>Security &amp; Architecture | Automation Utility Pack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">AU</span>
+        <span>Automation Utility Pack</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="actions.html">Action Reference</a>
+        <a href="security.html" class="active" aria-current="page">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <h1>Security &amp; Architecture</h1>
+<p class="lead">
+  Automation Utility Pack is built on Atlassian Forge using a zero-external-egress design intended to qualify for the <strong>Runs on Atlassian</strong> program.
+</p>
+
+<section class="doc-section">
+  <h2>Architecture Summary</h2>
+  <ul>
+    <li><strong>Runtime:</strong> Atlassian Forge serverless functions (<code>nodejs24.x</code>, <code>arm64</code>) and native UI Kit components. No external servers, databases, or CDN assets are hosted by Gerald Michl.</li>
+    <li><strong>No external egress declared:</strong> <code>manifest.yml</code> omits <code>permissions.external</code> completely. Customer issue payloads and configuration records are processed strictly inside Atlassian's Forge runtime and storage.</li>
+    <li><strong>Data residency:</strong> Forge app storage inherits Atlassian's platform isolation and hosting environment for each Jira Cloud tenant.</li>
+    <li><strong>Permission model:</strong> Jira REST API requests run using <code>api.asUser()</code> so rule executions cannot exceed the Jira permissions of the user attached to the Automation rule connection.</li>
+    <li><strong>Logging discipline:</strong> Production code does not dump full issue bodies or email payloads to logs; only concise execution diagnostics are surfaced directly to Jira's Automation Audit Log.</li>
+  </ul>
+</section>
+
+<section class="doc-section">
+  <h2>Jira Scopes Declared in <code>manifest.yml</code></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scope</th><th>Why It Is Needed</th></tr></thead>
+      <tbody>
+        <tr><td><code>read:jira-work</code></td><td>Runs bounded JQL searches (Actions #3, #4, #5) and reads child issue fields before syncing.</td></tr>
+        <tr><td><code>write:jira-work</code></td><td>Assigns issues when requested (Action #4) and updates child issue fields (Action #5).</td></tr>
+        <tr><td><code>read:jira-user</code></td><td>Resolves Jira user records for group member selection and the Admin OOO UserPicker.</td></tr>
+        <tr><td><code>read:group:jira</code></td><td>Reads Jira group identifiers and members for Action #4 round-robin rotation.</td></tr>
+        <tr><td><code>read:user:jira</code></td><td>Reads active Atlassian user metadata to filter out inactive/app accounts during assignment.</td></tr>
+        <tr><td><code>read:avatar:jira</code></td><td>Supports Atlassian UI Kit <code>UserPicker</code> display in the Jira Admin Page.</td></tr>
+        <tr><td><code>storage:app</code></td><td>Stores shared holiday calendars, OOO windows, and round-robin pointers in tenant-isolated Forge KVS.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small-note">No administrator write scopes (such as <code>manage:jira-configuration</code>) and no external network permissions are requested.</p>
+</section>
+
+<section class="doc-section">
+  <h2>Reporting a Security Vulnerability</h2>
+  <p>
+    If you believe you have discovered a security issue in Automation Utility Pack, please email <a href="mailto:automationutilitypack@gmail.com">automationutilitypack@gmail.com</a> with <strong>[SECURITY]</strong> in the subject line, steps to reproduce, and any affected Jira Automation action name. Please do not post potential vulnerabilities in public issue trackers.
+  </p>
+  <p>Target initial acknowledgment: <strong>2 business days</strong>.</p>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Automation Utility Pack</strong> &middot; Built for Jira Cloud on Atlassian Forge (zero external egress declared).
+      </div>
+      <div class="footer-links">
+        <a href="actions.html">Docs</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <div class="footer-meta">
+        &copy; Gerald Michl &middot; Last updated 2026-12-28
+      </div>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

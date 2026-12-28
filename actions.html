@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Inputs, outputs, examples, and troubleshooting for all 5 Automation Utility Pack actions.">
+  <title>Action Reference | Automation Utility Pack</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">AU</span>
+        <span>Automation Utility Pack</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="actions.html" class="active" aria-current="page">Action Reference</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <h1>Action Reference &amp; Admin Guide</h1>
+<p class="lead">
+  Complete input/output reference, copy-paste examples, platform limits, and troubleshooting tips for all 5 Jira Automation actions and the shared Admin Settings page.
+</p>
+<nav class="toc" aria-label="On this page">
+  <a href="#business-date">1. Business Date</a>
+  <a href="#extract-fields">2. Extract Fields</a>
+  <a href="#jql-rollup">3. JQL Rollup</a>
+  <a href="#round-robin">4. Round-Robin Assigner</a>
+  <a href="#hierarchy-sync">5. Hierarchy Sync</a>
+  <a href="#admin-page">Admin Page</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+</nav>
+
+<section id="business-date" class="doc-section">
+  <h2>1. Calculate Business Date</h2>
+  <p>Adds or subtracts working days while skipping weekends, algorithmic regional public holidays (including Easter-dependent dates across year boundaries), optional shared Admin calendars, and rule-level blackout dates.</p>
+
+  <h3>Inputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Required</th><th>Description &amp; Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>startDate</code></td><td>Yes</td><td><code>YYYY-MM-DD</code> or ISO-8601 timestamp (e.g., <code>{{now}}</code> or <code>{{issue.created}}</code>).</td></tr>
+        <tr><td><code>offsetDays</code></td><td>Yes</td><td>Integer working days between <code>-1000</code> and <code>1000</code>. Use <code>0</code> to roll a weekend or holiday forward to the next working day.</td></tr>
+        <tr><td><code>calendarId</code></td><td>Yes</td><td>Built-in preset: <code>AT</code>, <code>DE</code>, <code>DE-BY</code>, <code>CH</code>, <code>US-FED</code>, <code>UK-EW</code>, or <code>WEEKENDS-ONLY</code>.</td></tr>
+        <tr><td><code>customCalendarKey</code></td><td>No</td><td>Key saved in <em>Settings &rarr; Apps &rarr; Automation Utility Pack</em> (e.g., <code>HQ-VIENNA</code>). Overrides <code>calendarId</code> when set.</td></tr>
+        <tr><td><code>customBlackoutDates</code></td><td>No</td><td>Comma-separated <code>YYYY-MM-DD</code> shutdown dates merged with the active calendar (e.g., <code>2026-12-24, 2026-12-31</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Outputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Output Key</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>targetDateIso</code></td><td>string</td><td>Resulting <code>YYYY-MM-DD</code> date ready for Jira Due Date fields.</td></tr>
+        <tr><td><code>skippedDaysCount</code></td><td>integer</td><td>Total weekend and holiday days skipped during the calculation.</td></tr>
+        <tr><td><code>isStartWorkingDay</code></td><td>boolean</td><td><code>true</code> if the input <code>startDate</code> itself was a working day.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small-note"><strong>DACH calendar note:</strong> December 24 and December 31 are normal statutory working days in AT and DE presets. Add them as custom blackout dates (or in a shared Admin calendar) if your organization is closed.</p>
+</section>
+
+<section id="extract-fields" class="doc-section">
+  <h2>2. Extract Structured Fields (Text / Email / JSON)</h2>
+  <p>Extracts up to 5 deterministic values from descriptions, comments, inbound email text, or JSON payloads without consuming AI credits. Automatically unwraps Jira wiki mailto links (e.g., <code>[alice@example.com|mailto:alice@example.com]</code>) in <code>kv</code> and <code>regex</code> modes. Max source length: 50,000 characters.</p>
+
+  <h3>Inputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Required</th><th>Description &amp; Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>sourceText</code></td><td>Yes</td><td>Text or JSON string (e.g., <code>{{issue.description}}</code>, <code>{{comment.body}}</code>, or <code>{{webhookData}}</code>).</td></tr>
+        <tr><td><code>mode</code></td><td>Yes</td><td><code>kv</code> (Key-Value lines &amp; pipe Markdown tables), <code>regex</code>, or <code>jsonpath</code>.</td></tr>
+        <tr><td><code>extractionRules</code></td><td>Yes</td><td>1 rule per line (max 5 lines). Line 1 populates <code>field1</code> through line 5 populating <code>field5</code>.</td></tr>
+        <tr><td><code>defaultValue</code></td><td>No</td><td>Fallback string used when a rule does not match (defaults to empty string).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Copy-Paste Examples</h3>
+  <p><strong>Mode: <code>kv</code></strong> â€” works with <code>Key: Value</code>, <code>Key = Value</code>, bold labels, and pipe Markdown tables:</p>
+  <pre><code>Customer
+Order ID
+Priority</code></pre>
+
+  <p><strong>Mode: <code>regex</code></strong> â€” returns capture group 1 if present (otherwise full match). Supports <code>/pattern/flags</code> or bare patterns (default <code>im</code>; max 250 chars per rule):</p>
+  <pre><code>/Incident #(\d+)/i
+/by\s+([^\s]+)/i</code></pre>
+
+  <p><strong>Mode: <code>jsonpath</code></strong> â€” supports dot/bracket paths (and automatically detects fenced <code>```json ... ```</code> blocks inside text):</p>
+  <pre><code>customer.tier
+items[0].sku</code></pre>
+
+  <h3>Outputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Output Key</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>field1</code> &ndash; <code>field5</code></td><td>string</td><td>Extracted value (or <code>defaultValue</code>) corresponding to rule lines 1&ndash;5.</td></tr>
+        <tr><td><code>matchedCount</code></td><td>integer</td><td>Number of rules that matched a non-empty value.</td></tr>
+        <tr><td><code>allMatched</code></td><td>boolean</td><td><code>true</code> when every configured rule matched.</td></tr>
+        <tr><td><code>parsedJson</code></td><td>string</td><td>JSON string mapping <code>field1..fieldN</code> to extracted values.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="jql-rollup" class="doc-section">
+  <h2>3. JQL Multi-Metric Rollup</h2>
+  <p>Queries Jira Cloud via <code>POST /rest/api/3/search/jql</code> using cursor pagination (<code>nextPageToken</code>) and requests only the fields required for aggregation. Useful for Epic rollups, SLA backlog checks, and threshold alerts in one step.</p>
+
+  <h3>Inputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Required</th><th>Description &amp; Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>jqlQuery</code></td><td>Yes</td><td>Bounded JQL query (Jira rejects unbounded queries such as bare <code>ORDER BY created DESC</code>). Example: <code>project = "{{issue.project.key}}" AND statusCategory != Done</code>.</td></tr>
+        <tr><td><code>numericFieldId</code></td><td>No</td><td>Numeric field ID to aggregate (e.g., <code>timeoriginalestimate</code> in seconds, or your Story Points ID such as <code>customfield_10016</code>).</td></tr>
+        <tr><td><code>groupByFieldId</code></td><td>No</td><td>Field ID for distribution counts (e.g., <code>status</code>, <code>priority</code>, <code>assignee</code>, <code>labels</code>).</td></tr>
+        <tr><td><code>thresholdMetric</code></td><td>No</td><td><code>none</code>, <code>totalCount</code>, <code>sum</code>, <code>avg</code>, <code>min</code>, or <code>max</code>.</td></tr>
+        <tr><td><code>thresholdOperator</code></td><td>No</td><td><code>GT</code>, <code>GTE</code>, <code>LT</code>, <code>LTE</code>, or <code>EQ</code>.</td></tr>
+        <tr><td><code>thresholdValue</code></td><td>No</td><td>Numeric target compared against <code>thresholdMetric</code>.</td></tr>
+        <tr><td><code>maxIssues</code></td><td>No</td><td>Scan cap between <code>1</code> and <code>2000</code> (default <code>500</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Outputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Output Key</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>totalCount</code></td><td>integer</td><td>Total matched issues scanned.</td></tr>
+        <tr><td><code>numericCount</code></td><td>integer</td><td>Issues containing a valid numeric value in <code>numericFieldId</code>.</td></tr>
+        <tr><td><code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code></td><td>number</td><td>Aggregated metrics rounded to 4 decimals (<code>0</code> when <code>numericCount</code> is <code>0</code>).</td></tr>
+        <tr><td><code>distinctGroupCount</code></td><td>integer</td><td>Number of unique group values found.</td></tr>
+        <tr><td><code>groupSummary</code></td><td>string</td><td>Sorted summary string (e.g., <code>Done: 272, To Do: 67, In Progress: 2</code>).</td></tr>
+        <tr><td><code>thresholdBreached</code></td><td>boolean</td><td>Result of the configured threshold evaluation.</td></tr>
+        <tr><td><code>truncated</code></td><td>boolean</td><td><code>true</code> if more issues matched than <code>maxIssues</code> allowed.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small-note"><strong>Time fields tip:</strong> <code>timeoriginalestimate</code> is stored in seconds (<code>1h = 3600</code>). Story Points field IDs often differ between Team-Managed and Company-Managed projectsâ€”check <code>/rest/api/3/issue/KEY</code> if numeric metrics return <code>0</code>.</p>
+</section>
+
+<section id="round-robin" class="doc-section">
+  <h2>4. Capacity-Aware Round-Robin Assigner</h2>
+  <p>Selects (and optionally assigns) the next eligible active Atlassian user from a Jira group, an explicit account ID list, or both. Automatically merges active UTC Out-of-Office schedules from the Admin Page with rule-level exclusions.</p>
+
+  <h3>Inputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Required</th><th>Description &amp; Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>poolKey</code></td><td>Yes</td><td>Unique identifier for the stored rotation pointer (e.g., <code>{{issue.project.key}}-triage</code>).</td></tr>
+        <tr><td><code>groupNameOrId</code></td><td>No</td><td>Exact Jira group name or group UUID (loads up to 200 active Atlassian users).</td></tr>
+        <tr><td><code>candidateAccountIds</code></td><td>No</td><td>Comma-separated Jira <code>accountId</code> values (usable alone or combined with a group).</td></tr>
+        <tr><td><code>oooAccountIds</code></td><td>No</td><td>Rule-level comma-separated <code>accountId</code> exclusions (merged with Admin OOO entries).</td></tr>
+        <tr><td><code>workloadJql</code></td><td>No</td><td>Bounded JQL to count each candidate's open issues (scans up to 1,000 issues).</td></tr>
+        <tr><td><code>selectionStrategy</code></td><td>Yes</td><td><code>round-robin</code> (strict rotation skipping at-cap users) or <code>least-loaded</code> (round-robin tie-breaker).</td></tr>
+        <tr><td><code>maxOpenIssues</code></td><td>No</td><td>Skip candidates whose active workload count is <code>&gt;=</code> this number (<code>0</code> = no cap).</td></tr>
+        <tr><td><code>fallbackAccountId</code></td><td>No</td><td>Assignee returned if all candidates are OOO or at capacity. Does not advance the rotation pointer.</td></tr>
+        <tr><td><code>issueKeyToAssign</code></td><td>No</td><td>Provide <code>{{issue.key}}</code> to assign directly in Jira, or leave blank to only emit smart values.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Outputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Output Key</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>selectedAccountId</code></td><td>string</td><td>Chosen Jira <code>accountId</code>.</td></tr>
+        <tr><td><code>selectedDisplayName</code></td><td>string</td><td>User display name (or <code>accountId</code> when not loaded from a group).</td></tr>
+        <tr><td><code>currentLoad</code></td><td>integer</td><td>Open issue count from <code>workloadJql</code> before this assignment.</td></tr>
+        <tr><td><code>candidateCount</code></td><td>integer</td><td>Non-OOO candidates evaluated.</td></tr>
+        <tr><td><code>wasFallbackUsed</code></td><td>boolean</td><td><code>true</code> when <code>fallbackAccountId</code> was selected.</td></tr>
+        <tr><td><code>assignedDirectly</code></td><td>boolean</td><td><code>true</code> when <code>issueKeyToAssign</code> was updated in Jira.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="hierarchy-sync" class="doc-section">
+  <h2>5. Bulk Hierarchy Field Sync</h2>
+  <p>Propagates Jira REST API v3 field updates across direct children or a 2-level hierarchy (children + grandchildren) in a single rule step, updating up to 5 issues concurrently and skipping issues whose values already match.</p>
+
+  <h3>Inputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>Required</th><th>Description &amp; Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>parentIssueKey</code></td><td>Yes</td><td>Root issue key (e.g., <code>{{issue.key}}</code> or <code>EPIC-12</code>).</td></tr>
+        <tr><td><code>depth</code></td><td>Yes</td><td><code>children</code> (direct children) or <code>full-tree</code> (children + grandchildren). Scans up to 200 issues per level.</td></tr>
+        <tr><td><code>childFilterJql</code></td><td>No</td><td>Additional filter applied with <code>AND (...)</code>. See JQL quoting tip below.</td></tr>
+        <tr><td><code>fieldUpdatesJson</code></td><td>Yes</td><td>Valid Jira REST v3 <code>fields</code> JSON object.</td></tr>
+        <tr><td><code>onlyIfEmpty</code></td><td>Yes</td><td><code>true</code> to preserve existing non-empty field values, or <code>false</code> to overwrite.</td></tr>
+        <tr><td><code>notifyUsers</code></td><td>Yes</td><td><code>false</code> (recommended to avoid notification storms) or <code>true</code>.</td></tr>
+        <tr><td><code>maxIssuesToUpdate</code></td><td>No</td><td>Safety cap between <code>1</code> and <code>50</code> issues modified per run (default <code>25</code>).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Example <code>fieldUpdatesJson</code></h3>
+  <pre><code>{
+  "labels": ["q1-release"],
+  "priority": { "name": "High" }
+}</code></pre>
+
+  <div class="callout callout-warn">
+    <strong>JQL smart-value quoting tip:</strong> Jira evaluates smart values before calling this action. Always keep the <strong>child issue JQL field name on the left</strong> and put <strong>quoted smart values on the right</strong>.
+  </div>
+  <pre><code>statusCategory != "{{issue.status.statusCategory.name}}"</code></pre>
+
+  <h3>Outputs</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Output Key</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>scannedCount</code></td><td>integer</td><td>Total child issues discovered.</td></tr>
+        <tr><td><code>updatedCount</code></td><td>integer</td><td>Child issues actually updated.</td></tr>
+        <tr><td><code>skippedCount</code></td><td>integer</td><td>Child issues skipped (already equivalent or preserved by <code>onlyIfEmpty</code>).</td></tr>
+        <tr><td><code>failedCount</code></td><td>integer</td><td>Child issues where Jira rejected the update.</td></tr>
+        <tr><td><code>updatedKeys</code></td><td>string</td><td>Comma-separated updated issue keys.</td></tr>
+        <tr><td><code>failedKeys</code></td><td>string</td><td>Comma-separated failed keys with error reasons.</td></tr>
+        <tr><td><code>truncated</code></td><td>boolean</td><td><code>true</code> if more eligible children existed than <code>maxIssuesToUpdate</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="admin-page" class="doc-section">
+  <h2>Shared Jira Admin Settings Page</h2>
+  <p>Open <strong>Settings &rarr; Apps &rarr; Automation Utility Pack</strong> (requires Jira administrator access). Data is stored in tenant-isolated Atlassian Forge Key-Value Storage (<code>@forge/kvs</code>):</p>
+  <ul>
+    <li><strong>Holiday Calendars (up to 25):</strong> Save named keys (2&ndash;40 chars, <code>A-Z</code>, <code>0-9</code>, <code>-</code>, <code>_</code>) extending any built-in country preset with company shutdown dates.</li>
+    <li><strong>Out-of-Office Schedule (up to 100 entries):</strong> Pick a Jira user and inclusive UTC start/end dates. Active windows automatically feed into Action #4 across all rules and show an <em>Active Today</em> badge.</li>
+    <li><strong>Rotation Pools (displays up to 50):</strong> Inspect stored <code>lastAccountId</code> pointers and reset any pool in one click.</li>
+  </ul>
+</section>
+
+<section id="troubleshooting" class="doc-section">
+  <h2>Troubleshooting &amp; FAQ</h2>
+  <ul>
+    <li><strong>&ldquo;Native connection is missing a cloudId&rdquo; or HTTP 401/403:</strong> Open <em>Automation &rarr; &hellip; &rarr; Manage connections</em>, delete the existing Automation Utility Pack connection, re-add the step, and click <em>Connect</em> to re-authorize your Jira site. Verify the app appears under <a href="https://id.atlassian.com/manage-profile/apps">Atlassian Connected apps</a>.</li>
+    <li><strong>&ldquo;Next&rdquo; button stays disabled when configuring a step:</strong> Make an edit to any input field or re-select a dropdown option so Jira Automation marks the step configuration dirty and enables saving.</li>
+    <li><strong>Updated actions missing after upgrade:</strong> Jira Automation caches Forge action definitions; allow up to 15&ndash;20 minutes and hard-refresh your browser (<code>Ctrl+Shift+R</code>).</li>
+    <li><strong>Custom domains:</strong> Forge native Automation action connections may experience limitations on Jira custom domains. Use your standard <code>https://&lt;site&gt;.atlassian.net</code> URL if connection setup fails.</li>
+    <li><strong>Finding exact output smart values:</strong> Always insert output fields from Jira Automation's <code>{}</code> smart-value picker inside subsequent actions rather than typing prefixes manually.</li>
+  </ul>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Automation Utility Pack</strong> &middot; Built for Jira Cloud on Atlassian Forge (zero external egress declared).
+      </div>
+      <div class="footer-links">
+        <a href="actions.html">Docs</a>
+        <a href="security.html">Security</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="support.html">Support</a>
+        <a href="terms.html">Terms</a>
+      </div>
+      <div class="footer-meta">
+        &copy; Gerald Michl &middot; Last updated 2026-12-28
+      </div>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
