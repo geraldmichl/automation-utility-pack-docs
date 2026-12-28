@@ -91,16 +91,16 @@
   </div>
 
   <h3>Copy-Paste Examples</h3>
-  <p><strong>Mode: <code>kv</code></strong> â€” works with <code>Key: Value</code>, <code>Key = Value</code>, bold labels, and pipe Markdown tables:</p>
+  <p><strong>Mode: <code>kv</code></strong> &mdash; works with <code>Key: Value</code>, <code>Key = Value</code>, bold labels, and pipe Markdown tables:</p>
   <pre><code>Customer
 Order ID
 Priority</code></pre>
 
-  <p><strong>Mode: <code>regex</code></strong> â€” returns capture group 1 if present (otherwise full match). Supports <code>/pattern/flags</code> or bare patterns (default <code>im</code>; max 250 chars per rule):</p>
+  <p><strong>Mode: <code>regex</code></strong> &mdash; returns capture group 1 if present (otherwise full match). Supports <code>/pattern/flags</code> or bare patterns (default <code>im</code>; max 250 chars per rule):</p>
   <pre><code>/Incident #(\d+)/i
 /by\s+([^\s]+)/i</code></pre>
 
-  <p><strong>Mode: <code>jsonpath</code></strong> â€” supports dot/bracket paths (and automatically detects fenced <code>```json ... ```</code> blocks inside text):</p>
+  <p><strong>Mode: <code>jsonpath</code></strong> &mdash; supports dot/bracket paths (and automatically detects fenced <code>```json ... ```</code> blocks inside text):</p>
   <pre><code>customer.tier
 items[0].sku</code></pre>
 
@@ -154,7 +154,7 @@ items[0].sku</code></pre>
     </table>
   </div>
 
-  <p class="small-note"><strong>Time fields tip:</strong> <code>timeoriginalestimate</code> is stored in seconds (<code>1h = 3600</code>). Story Points field IDs often differ between Team-Managed and Company-Managed projectsâ€”check <code>/rest/api/3/issue/KEY</code> if numeric metrics return <code>0</code>.</p>
+  <p class="small-note"><strong>Time fields tip:</strong> <code>timeoriginalestimate</code> is stored in seconds (<code>1h = 3600</code>). Story Points field IDs often differ between Team-Managed and Company-Managed projects&mdash;check <code>/rest/api/3/issue/KEY</code> if numeric metrics return <code>0</code>.</p>
 </section>
 
 <section id="round-robin" class="doc-section">
